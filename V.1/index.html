@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yığılca ÇPAL Kütüphanesi</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Yığılca ÇPAL">
+    
+    <script>
+        if (!localStorage.theme) { localStorage.theme = 'dark'; }
+        if (localStorage.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.01em; }
+        h1, h2 { font-family: 'Poppins', sans-serif; }
+    </style>
+
+    <link rel="manifest" href="manifest.json">
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js');
+            });
+        }
+    </script>
+</head>
+<body class="bg-[#fcfdfd] dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen pb-12 antialiased transition-colors duration-300">
+
+    <div class="relative bg-gradient-to-br from-[#1e293b] via-[#0f172a] to-[#1e1b4b] text-white pt-12 pb-10 px-6 text-center shadow-md mb-6 rounded-b-[2.5rem] border-b border-indigo-950/40">
+        <button onclick="temaDegistir()" class="absolute top-6 right-6 w-10 h-10 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center transition-all shadow-sm border border-white/10 cursor-pointer">
+            <span id="temaIkon" class="text-lg">☀️</span>
+        </button>
+
+        <h1 class="text-xl md:text-2xl font-extrabold tracking-wider text-amber-400">📚 YIĞILCA ÇPAL</h1>
+        <p class="text-slate-300 text-xs md:text-sm mt-1.5 font-medium tracking-wide italic">"Gelecek Kütüphanede Şekillenir"</p>
+    </div>
+
+    <div id="pwaBanner" class="max-w-md mx-auto px-4 mb-4 hidden">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white p-3.5 rounded-2xl flex items-center justify-between gap-3 shadow-sm border border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <span class="text-xl">📱</span>
+                <div class="text-left">
+                    <p class="text-xs font-bold text-amber-400">Uygulama Olarak Kullan</p>
+                    <p class="text-[10px] text-slate-400">Ana ekranına veya bilgisayarına yükle.</p>
+                </div>
+            </div>
+            <button onclick="anaEkranaEkle()" class="bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer">Yükle</button>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto px-4 mb-5">
+        <div class="relative">
+            <input type="text" id="aramaKutusu" oninput="kitapAra()" placeholder="Kitap, yazar, tür veya raf no ara..." 
+                   class="w-full bg-white dark:bg-slate-900 pl-11 pr-4 py-3.5 rounded-2xl border-2 border-slate-200/70 dark:border-slate-800 shadow-2xs focus:outline-none focus:border-slate-800 dark:focus:border-amber-500 text-sm placeholder-slate-400 font-medium transition-all">
+            <div class="absolute left-4 top-4 text-slate-400 text-sm">🔍</div>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto px-4 mb-5 grid grid-cols-2 gap-3">
+        <button onclick="kategoriFiltrele('⭐ Hocanın Masası')" id="btnHoca" class="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 active:scale-95">
+            <span class="text-xl">⭐</span>
+            <span class="text-[11px] leading-tight text-left">Hocanın<br>Masası</span>
+        </button>
+        <button onclick="kategoriFiltrele('❤️ Favorilerim')" id="btnFavori" class="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 active:scale-95">
+            <span class="text-xl">❤️</span>
+            <span class="text-[11px] leading-tight text-left">Favorilerim</span>
+        </button>
+        <button onclick="kategoriFiltrele('✅ Okuduklarım')" id="btnOkudum" class="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 active:scale-95">
+            <span class="text-xl">✅</span>
+            <span class="text-[11px] leading-tight text-left">Okuduklarım</span>
+        </button>
+        <button onclick="kategoriFiltrele('📌 Okuyacaklarım')" id="btnOkuyacagim" class="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 active:scale-95">
+            <span class="text-xl">📌</span>
+            <span class="text-[11px] leading-tight text-left">Okuyacaklarım</span>
+        </button>
+    </div>
+
+    <div class="max-w-md mx-auto px-4 mb-6">
+        <div id="kategoriButonlari" class="flex flex-wrap gap-2 justify-center"></div>
+    </div>
+
+    <div class="max-w-md mx-auto px-4">
+        <div class="flex items-center justify-between mb-1 px-1">
+            <h2 id="listeBaslik" class="text-xs font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">Tüm Kitaplar</h2>
+            <p id="sonucSayisi" class="text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200/60 dark:border-slate-700">Yükleniyor...</p>
+        </div>
+        
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mb-3 px-1 flex items-center gap-1 italic">
+            <span>💡</span> Detaylar ve listene eklemek için kitaba dokun.
+        </p>
+
+        <div id="kitapListesi" class="grid grid-cols-1 gap-3"></div>
+    </div>
+
+    <div id="detayModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden" onclick="modalKapat(event)">
+        <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-[2.5rem] sm:rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto p-6 border-t border-slate-100 dark:border-slate-800" onclick="event.stopPropagation()">
+            <div class="w-12 h-1 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-5 sm:hidden"></div>
+            
+            <div class="flex flex-col text-left relative">
+                
+                <div class="flex flex-col items-center text-center mb-4">
+                    <div id="modalKapakHaznesi" class="w-24 h-36 mb-1 rounded-xl shadow-md flex flex-col items-center justify-center p-3 text-white font-bold relative bg-gradient-to-br from-[#1e293b] to-[#0f172a]">
+                        <span class="text-3xl mb-1">📚</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 text-sm mb-4">
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">📕</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Kitap Adı</span>
+                            <span id="modalKitapAdi" class="font-bold text-slate-900 dark:text-white text-sm"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">🔢</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Kitap No (Barkod)</span>
+                            <span id="modalBarkod" class="font-mono font-semibold text-slate-700 dark:text-slate-300"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">✍️</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Yazar</span>
+                            <span id="modalYazar" class="font-bold text-slate-800 dark:text-slate-200"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">🏷️</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Tür</span>
+                            <span id="modalTur" class="font-semibold text-slate-700 dark:text-slate-300"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">🏢</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Yayınevi</span>
+                            <span id="modalYayinevi" class="font-medium text-slate-700 dark:text-slate-300"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">📚</span>
+                        <div>
+                            <span class="font-semibold text-amber-500 text-[10px] uppercase tracking-wider block">Raf Bilgisi</span>
+                            <span id="modalRaf" class="font-extrabold text-amber-600 dark:text-amber-400"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">📄</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Sayfa Sayısı</span>
+                            <span id="modalSayfa" class="font-medium text-slate-700 dark:text-slate-300"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-base shrink-0">📦</span>
+                        <div>
+                            <span class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider block">Adet</span>
+                            <span id="modalAdet" class="font-medium text-slate-700 dark:text-slate-300"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="modalDinamikIcerik" class="space-y-3 mb-5"></div>
+                
+                <div class="grid grid-cols-3 gap-2 border-t border-slate-100 dark:border-slate-800 pt-4 mb-2">
+                    <button id="modalBtnOkudum" onclick="durumDegistir('okuduklarim')" class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 transition-all cursor-pointer active:scale-95">
+                        <span class="text-xl mb-1 grayscale opacity-50 transition-all" id="ikonOkudum">✅</span>
+                        <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">Okudum</span>
+                    </button>
+                    <button id="modalBtnOkuyacagim" onclick="durumDegistir('okuyacaklarim')" class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 transition-all cursor-pointer active:scale-95">
+                        <span class="text-xl mb-1 grayscale opacity-50 transition-all" id="ikonOkuyacagim">📌</span>
+                        <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">Okuyacağım</span>
+                    </button>
+                    <button id="modalBtnFavorim" onclick="durumDegistir('favorilerim')" class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 transition-all cursor-pointer active:scale-95">
+                        <span class="text-xl mb-1 grayscale opacity-50 transition-all" id="ikonFavorim">❤️</span>
+                        <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">Favorim</span>
+                    </button>
+                </div>
+                
+                <button onclick="modalKapat(null)" class="mt-3 w-full bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors cursor-pointer shadow-sm border border-transparent dark:border-slate-600 text-center">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GOOGLE SHEETS VERİ YAPISI (12 SÜTUN):
+        // Barkod | KitapAdi | Yazar | Tur | Yayinevi | RafBilgisi | Adet | SayfaSayisi | HocaninMasasi | Tanitim | Inceleme | YKSNotu
+        const excelVerisi = `
+        Barkod	KitapAdi	Yazar	Tur	Yayinevi	RafBilgisi	Adet	SayfaSayisi	HocaninMasasi	Tanitim	Inceleme	YKSNotu
+        
+        `;
+
+        let tumKitaplar = [];
+        let seciliKategori = 'Tümü';
+        let deferredPrompt;
+        let suAnAcikKitapId = null;
+
+        let listeOkuduklarim = JSON.parse(localStorage.getItem('lib_okuduklarim')) || [];
+        let listeOkuyacaklarim = JSON.parse(localStorage.getItem('lib_okuyacaklarim')) || [];
+        let listeFavorilerim = JSON.parse(localStorage.getItem('lib_favorilerim')) || [];
+
+        window.onload = () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('temaIkon').innerText = isDark ? '☀️' : '🌙';
+        };
+
+        function temaDegistir() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            document.getElementById('temaIkon').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        // Kapak Rengi Algoritması
+        function kapakRengiAl(tur) { 
+            let t = tur ? tur.toLowerCase() : '';
+            if(t.includes('roman')) return 'from-[#854d0e] to-[#451a03]';
+            if(t.includes('hikaye') || t.includes('hikâye')) return 'from-[#b45309] to-[#78350f]';
+            if(t.includes('şiir')) return 'from-[#be185d] to-[#701a75]';
+            if(t.includes('tarih')) return 'from-[#1e293b] to-[#0f172a]';
+            if(t.includes('felsefe')) return 'from-[#0f766e] to-[#115e59]';
+            if(t.includes('psikoloji') || t.includes('gelişim')) return 'from-[#0369a1] to-[#0c4a6e]';
+            if(t.includes('din')) return 'from-[#15803d] to-[#14532d]';
+            return 'from-[#64748b] to-[#334155]'; // Diğer ve Genel
+        }
+
+        function veriyiHazirla() {
+            try {
+                const satirlar = excelVerisi.trim().split('\n');
+                
+                if(satirlar.length > 1) {
+                    for (let i = 1; i < satirlar.length; i++) {
+                        if(!satirlar[i].trim()) continue;
+                        const sutunlar = satirlar[i].split('\t');
+                        let barkod = sutunlar[0] ? sutunlar[0].trim() : '-';
+                        let isim = sutunlar[1] ? sutunlar[1].trim() : 'Bilinmeyen Kitap';
+                        
+                        // Tür Excel'den orijinal haliyle alınır.
+                        let tur = sutunlar[3] ? sutunlar[3].trim() : 'Diğer'; 
+
+                        tumKitaplar.push({
+                            id: barkod !== '-' ? barkod : isim + i,
+                            barkod: barkod, 
+                            isim: isim,
+                            yazar: sutunlar[2] ? sutunlar[2].trim() : 'Bilinmiyor',
+                            tur: tur,
+                            yayinevi: sutunlar[4] ? sutunlar[4].trim() : '-',
+                            raf: sutunlar[5] ? sutunlar[5].trim() : '-',
+                            adet: sutunlar[6] ? sutunlar[6].trim() : '-',
+                            sayfa: sutunlar[7] ? sutunlar[7].trim() : '-',
+                            hocaninMasasi: sutunlar[8] ? (sutunlar[8].trim() === '1') : false,
+                            tanitim: sutunlar[9] ? sutunlar[9].trim() : '',
+                            inceleme: sutunlar[10] ? sutunlar[10].trim() : '',
+                            yksNotu: sutunlar[11] ? sutunlar[11].trim() : ''
+                        });
+                    }
+                }
+
+                if (tumKitaplar.length === 0) {
+                    tumKitaplar = [
+                        { id: '111', barkod: '978111', isim: 'Nutuk', yazar: 'Mustafa Kemal Atatürk', tur: 'Tarih', yayinevi: 'İş Bankası', raf: 'A-1', adet: '3', sayfa: '590', hocaninMasasi: true, tanitim: 'Cumhuriyetimizin kuruluş hikayesi.', inceleme: 'Her gencin okuması gereken eser.', yksNotu: 'Tarih sorularında faydalı.' },
+                        { id: '222', barkod: '978222', isim: 'İçimizdeki Şeytan', yazar: 'Sabahattin Ali', tur: 'Roman', yayinevi: 'YKY', raf: 'B-3', adet: '2', sayfa: '260', hocaninMasasi: false, tanitim: 'İnsanın içsel hesaplaşmaları.', inceleme: '', yksNotu: 'AYT Edebiyat.' },
+                        { id: '333', barkod: '978333', isim: 'Devlet', yazar: 'Platon', tur: 'Diğer (Felsefe)', yayinevi: 'İş Bankası', raf: 'C-2', adet: '1', sayfa: '350', hocaninMasasi: true, tanitim: 'Adalet kavramını anlatan temel felsefe eseri.', inceleme: '', yksNotu: '' }
+                    ];
+                }
+
+                kategorileriOlustur();
+                kategoriFiltrele('Tümü');
+            } catch (e) { console.error(e); }
+        }
+
+        // SABİT KATEGORİ OLUŞTURUCU
+        function kategorileriOlustur() {
+            const sabitKategoriler = ['Tümü', 'Roman', 'Hikâye', 'Şiir', 'Tarih', 'Diğer'];
+            
+            const butonAlani = document.getElementById('kategoriButonlari');
+            butonAlani.innerHTML = '';
+
+            sabitKategoriler.forEach(kat => {
+                const btn = document.createElement('button');
+                btn.innerText = kat;
+                let isSel = (seciliKategori === kat);
+                btn.className = `text-[11px] font-bold px-3.5 py-2 rounded-xl border transition-all cursor-pointer shadow-sm ${
+                    isSel ? 'bg-[#0f172a] dark:bg-amber-500 text-amber-400 dark:text-slate-900 border-[#0f172a]' 
+                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }`;
+                btn.onclick = () => kategoriFiltrele(kat);
+                butonAlani.appendChild(btn);
+            });
+        }
+
+        function secimButonuStiliAyarla(aktifId) {
+            const btnlar = ['btnHoca', 'btnFavori', 'btnOkudum', 'btnOkuyacagim'];
+            const pasif = "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/60";
+            
+            btnlar.forEach(id => {
+                document.getElementById(id).className = `p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer border ${pasif} hover:border-slate-300 dark:hover:border-slate-600 active:scale-95`;
+            });
+
+            if(aktifId === 'btnHoca') document.getElementById('btnHoca').className = "p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer border bg-amber-100 dark:bg-amber-900/40 border-amber-300 text-amber-800 dark:text-amber-400 active:scale-95";
+            if(aktifId === 'btnFavori') document.getElementById('btnFavori').className = "p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer border bg-rose-100 dark:bg-rose-900/40 border-rose-300 text-rose-800 dark:text-rose-400 active:scale-95";
+            if(aktifId === 'btnOkudum') document.getElementById('btnOkudum').className = "p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer border bg-emerald-100 dark:bg-emerald-900/40 border-emerald-300 text-emerald-800 dark:text-emerald-400 active:scale-95";
+            if(aktifId === 'btnOkuyacagim') document.getElementById('btnOkuyacagim').className = "p-2.5 rounded-2xl flex items-center justify-start pl-4 gap-3 font-bold transition-all shadow-sm cursor-pointer border bg-blue-100 dark:bg-blue-900/40 border-blue-300 text-blue-800 dark:text-blue-400 active:scale-95";
+        }
+
+        // AKILLI FİLTRELEME SİSTEMİ
+        function kategoriFiltrele(kat) {
+            seciliKategori = kat;
+            kategorileriOlustur(); 
+
+            if (kat === '⭐ Hocanın Masası') {
+                secimButonuStiliAyarla('btnHoca');
+                kitaplariListele(tumKitaplar.filter(k => k.hocaninMasasi));
+                document.getElementById('listeBaslik').innerText = "⭐ Hocanın Masası";
+            } else if (kat === '❤️ Favorilerim') {
+                secimButonuStiliAyarla('btnFavori');
+                kitaplariListele(tumKitaplar.filter(k => listeFavorilerim.includes(k.id)));
+                document.getElementById('listeBaslik').innerText = "❤️ Favorilerim";
+            } else if (kat === '✅ Okuduklarım') {
+                secimButonuStiliAyarla('btnOkudum');
+                kitaplariListele(tumKitaplar.filter(k => listeOkuduklarim.includes(k.id)));
+                document.getElementById('listeBaslik').innerText = "✅ Okuduklarım";
+            } else if (kat === '📌 Okuyacaklarım') {
+                secimButonuStiliAyarla('btnOkuyacagim');
+                kitaplariListele(tumKitaplar.filter(k => listeOkuyacaklarim.includes(k.id)));
+                document.getElementById('listeBaslik').innerText = "📌 Okuyacaklarım";
+            } else if (kat === 'Tümü') {
+                secimButonuStiliAyarla('');
+                kitaplariListele(tumKitaplar);
+                document.getElementById('listeBaslik').innerText = "Tüm Kitaplar";
+            } else if (kat === 'Diğer') {
+                secimButonuStiliAyarla('');
+                const anaTurler = ['roman', 'hikaye', 'hikâye', 'şiir', 'tarih'];
+                kitaplariListele(tumKitaplar.filter(k => {
+                    let t = k.tur ? k.tur.trim().toLowerCase() : '';
+                    return !anaTurler.includes(t);
+                }));
+                document.getElementById('listeBaslik').innerText = "Diğer Kitaplar";
+            } else {
+                secimButonuStiliAyarla('');
+                kitaplariListele(tumKitaplar.filter(k => {
+                    let t = k.tur ? k.tur.trim().toLowerCase() : '';
+                    let secilen = kat.toLowerCase();
+                    if(secilen === 'hikâye' || secilen === 'hikaye') return t === 'hikaye' || t === 'hikâye';
+                    return t === secilen;
+                }));
+                document.getElementById('listeBaslik').innerText = `${kat} Kitapları`;
+            }
+        }
+
+        function kitaplariListele(liste) {
+            const listeAlani = document.getElementById('kitapListesi');
+            document.getElementById('sonucSayisi').innerText = `${liste.length} kitap`;
+            listeAlani.innerHTML = '';
+            
+            if(liste.length === 0) {
+                listeAlani.innerHTML = `<div class="p-10 text-center opacity-50 text-xs font-bold bg-slate-50 dark:bg-slate-900 rounded-2xl">Burada henüz kitap yok...</div>`;
+                return;
+            }
+            
+            liste.forEach(kitap => {
+                const kart = document.createElement('div');
+                kart.className = "relative bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex items-center gap-3 transition-all cursor-pointer active:scale-[0.98] hover:border-slate-300 dark:hover:border-slate-700";
+                kart.onclick = () => modalAc(kitap);
+                
+                let kapak = `<div class="w-full h-full bg-gradient-to-br ${kapakRengiAl(kitap.tur)} rounded-lg flex items-center justify-center text-white text-base">📚</div>`;
+                
+                let rozetler = '';
+                if(kitap.hocaninMasasi) rozetler += `<span title="Hocanın Masası" class="text-amber-500 text-xs">⭐</span>`;
+                if(kitap.yksNotu && kitap.yksNotu.trim() !== '') {
+                    rozetler += `<span title="YKS'de Sorulabilir" class="bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-800 uppercase ml-1 shrink-0">YKS</span>`;
+                }
+
+                let eylemRozetleri = '';
+                if(listeOkuduklarim.includes(kitap.id)) eylemRozetleri += `<span title="Okudum" class="text-xs">✅</span>`;
+                if(listeOkuyacaklarim.includes(kitap.id)) eylemRozetleri += `<span title="Okuyacağım" class="text-xs">📌</span>`;
+                if(listeFavorilerim.includes(kitap.id)) eylemRozetleri += `<span title="Favorim" class="text-xs">❤️</span>`;
+
+                kart.innerHTML = `
+                    <div class="w-12 h-16 shrink-0">${kapak}</div>
+                    <div class="flex-1 min-w-0 pr-2">
+                        <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                            <h4 class="font-bold text-sm truncate dark:text-white">${kitap.isim}</h4>
+                            <div class="flex items-center gap-0.5">${rozetler}</div>
+                        </div>
+                        <p class="text-[11px] opacity-50 truncate">${kitap.yazar}</p>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <span class="inline-block bg-slate-50 dark:bg-slate-800 text-[9px] font-bold px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 uppercase">${kitap.tur}</span>
+                            <div class="flex gap-0.5 shrink-0">${eylemRozetleri}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-slate-300 dark:text-slate-700 text-lg font-medium pl-1">›</span>
+                    </div>
+                `;
+                listeAlani.appendChild(kart);
+            });
+        }
+
+        // GÜNCELLENEN ARAMA SİSTEMİ (İsim, Yazar, Raf ve TÜR alanlarında arar)
+        function kitapAra() {
+            seciliKategori = 'Tümü'; kategorileriOlustur(); secimButonuStiliAyarla('');
+            const t = document.getElementById('aramaKutusu').value.toLowerCase().trim();
+            kitaplariListele(tumKitaplar.filter(k => 
+                (k.isim && k.isim.toLowerCase().includes(t)) || 
+                (k.yazar && k.yazar.toLowerCase().includes(t)) || 
+                (k.tur && k.tur.toLowerCase().includes(t)) || 
+                (k.raf && k.raf.toLowerCase().includes(t))
+            ));
+        }
+
+        function modalIciDurumGuncelle() {
+            const okudumMu = listeOkuduklarim.includes(suAnAcikKitapId);
+            const okuyacagimMi = listeOkuyacaklarim.includes(suAnAcikKitapId);
+            const favoriMi = listeFavorilerim.includes(suAnAcikKitapId);
+
+            document.getElementById('modalBtnOkudum').className = `flex flex-col items-center justify-center p-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${okudumMu ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-300 text-emerald-800 dark:text-emerald-400' : 'border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50'}`;
+            document.getElementById('ikonOkudum').className = `text-xl mb-1 transition-all ${okudumMu ? '' : 'grayscale opacity-50'}`;
+
+            document.getElementById('modalBtnOkuyacagim').className = `flex flex-col items-center justify-center p-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${okuyacagimMi ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 text-blue-800 dark:text-blue-400' : 'border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50'}`;
+            document.getElementById('ikonOkuyacagim').className = `text-xl mb-1 transition-all ${okuyacagimMi ? '' : 'grayscale opacity-50'}`;
+
+            document.getElementById('modalBtnFavorim').className = `flex flex-col items-center justify-center p-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${favoriMi ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-300 text-rose-800 dark:text-rose-400' : 'border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50'}`;
+            document.getElementById('ikonFavorim').className = `text-xl mb-1 transition-all ${favoriMi ? '' : 'grayscale opacity-50'}`;
+        }
+
+        function durumDegistir(listeAdi) {
+            if(!suAnAcikKitapId) return;
+            
+            if(listeAdi === 'okuduklarim') {
+                if(listeOkuduklarim.includes(suAnAcikKitapId)) listeOkuduklarim = listeOkuduklarim.filter(f => f !== suAnAcikKitapId);
+                else { listeOkuduklarim.push(suAnAcikKitapId); listeOkuyacaklarim = listeOkuyacaklarim.filter(f => f !== suAnAcikKitapId); }
+                localStorage.setItem('lib_okuduklarim', JSON.stringify(listeOkuduklarim));
+                localStorage.setItem('lib_okuyacaklarim', JSON.stringify(listeOkuyacaklarim));
+            } 
+            else if(listeAdi === 'okuyacaklarim') {
+                if(listeOkuyacaklarim.includes(suAnAcikKitapId)) listeOkuyacaklarim = listeOkuyacaklarim.filter(f => f !== suAnAcikKitapId);
+                else { listeOkuyacaklarim.push(suAnAcikKitapId); listeOkuduklarim = listeOkuduklarim.filter(f => f !== suAnAcikKitapId); }
+                localStorage.setItem('lib_okuyacaklarim', JSON.stringify(listeOkuyacaklarim));
+                localStorage.setItem('lib_okuduklarim', JSON.stringify(listeOkuduklarim));
+            }
+            else if(listeAdi === 'favorilerim') {
+                if(listeFavorilerim.includes(suAnAcikKitapId)) listeFavorilerim = listeFavorilerim.filter(f => f !== suAnAcikKitapId);
+                else listeFavorilerim.push(suAnAcikKitapId);
+                localStorage.setItem('lib_favorilerim', JSON.stringify(listeFavorilerim));
+            }
+
+            modalIciDurumGuncelle();
+            kategoriFiltrele(seciliKategori); 
+        }
+
+        function gizlilikDegistir(metinId, butonId) {
+            const m = document.getElementById(metinId);
+            const b = document.getElementById(butonId);
+            if (m.classList.contains('line-clamp-3')) {
+                m.classList.remove('line-clamp-3');
+                b.innerText = 'Daha Az Göster';
+            } else {
+                m.classList.add('line-clamp-3');
+                b.innerText = 'Devamını Oku';
+            }
+        }
+
+        function modalAc(k) {
+            suAnAcikKitapId = k.id;
+            
+            document.getElementById('modalKitapAdi').innerText = k.isim;
+            document.getElementById('modalBarkod').innerText = k.barkod;
+            document.getElementById('modalYazar').innerText = k.yazar;
+            document.getElementById('modalTur').innerText = k.tur;
+            document.getElementById('modalYayinevi').innerText = k.yayinevi;
+            document.getElementById('modalRaf').innerText = k.raf;
+            document.getElementById('modalSayfa').innerText = k.sayfa;
+            document.getElementById('modalAdet').innerText = k.adet;
+            
+            modalIciDurumGuncelle();
+
+            const hazne = document.getElementById('modalKapakHaznesi');
+            hazne.className = `w-24 h-36 mb-1 rounded-xl shadow-md flex flex-col items-center justify-center p-3 text-white font-bold relative bg-gradient-to-br ${kapakRengiAl(k.tur)}`;
+            
+            let dinamikHtml = '';
+            
+            if(k.tanitim && k.tanitim.trim() !== '') {
+                dinamikHtml += `
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">📖 Tanıtım</span>
+                    <p id="mTanitimMetin" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed italic line-clamp-3">${k.tanitim}</p>
+                    ${k.tanitim.length > 120 ? `<button id="mTanitimBtn" onclick="gizlilikDegistir('mTanitimMetin', 'mTanitimBtn')" class="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1.5 cursor-pointer block">Devamını Oku</button>` : ''}
+                </div>`;
+            }
+            
+            if(k.inceleme && k.inceleme.trim() !== '') {
+                dinamikHtml += `
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">📝 İnceleme</span>
+                    <p id="mIncelemeMetin" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">${k.inceleme}</p>
+                    ${k.inceleme.length > 120 ? `<button id="mIncelemeBtn" onclick="gizlilikDegistir('mIncelemeMetin', 'mIncelemeBtn')" class="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1.5 cursor-pointer block">Devamını Oku</button>` : ''}
+                </div>`;
+            }
+
+            if(k.yksNotu && k.yksNotu.trim() !== '') {
+                dinamikHtml += `
+                <div class="bg-indigo-50 dark:bg-indigo-950/30 p-3.5 rounded-xl border border-indigo-100 dark:border-indigo-900/50">
+                    <span class="text-xs font-bold text-indigo-700 dark:text-indigo-400 block mb-1">🎓 YKS'de Sorulabilecek Eser</span>
+                    <p class="text-xs text-indigo-950 dark:text-indigo-200 leading-relaxed font-medium">${k.yksNotu}</p>
+                </div>`;
+            }
+
+            document.getElementById('modalDinamikIcerik').innerHTML = dinamikHtml;
+            
+            document.getElementById('detayModal').classList.remove('hidden');
+        }
+
+        function modalKapat(e) { 
+            if(!e || e.target === document.getElementById('detayModal') || (e.target.tagName === 'BUTTON' && e.target.innerText === 'Kapat')) {
+                document.getElementById('detayModal').classList.add('hidden'); 
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => { 
+            e.preventDefault(); 
+            deferredPrompt = e; 
+            document.getElementById('pwaBanner').classList.remove('hidden'); 
+        });
+
+        function anaEkranaEkle() { 
+            if (deferredPrompt) { 
+                deferredPrompt.prompt(); 
+                deferredPrompt.userChoice.then(() => { 
+                    document.getElementById('pwaBanner').classList.add('hidden'); 
+                    deferredPrompt = null; 
+                }); 
+            } 
+        }
+        
+        veriyiHazirla();
+    </script>
+</body>
+</html>
